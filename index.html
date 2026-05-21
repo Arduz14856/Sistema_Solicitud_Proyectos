@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solicitud Web</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f7f6;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+      }
+
+      .form-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        width: 400px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      #statusMessage {
+        margin-top: 15px;
+        text-align: center;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="form-container">
+      <h2>Solicitud de Página Web</h2>
+
+      <form id="webRequestForm">
+        <input type="text" id="nombre" placeholder="Nombre Completo" required />
+
+        <input type="text" id="ci" placeholder="CI" required />
+
+        <input type="email" id="correo" placeholder="Correo" required />
+
+        <input type="tel" id="telefono" placeholder="Teléfono" required />
+
+        <textarea id="detalles" placeholder="Observaciones"></textarea>
+
+        <input
+          type="file"
+          id="cartaPDF"
+          accept="application/pdf,image/*"
+          required
+        />
+
+        <button type="submit" id="btnSubmit">Enviar Solicitud</button>
+      </form>
+
+      <div id="statusMessage"></div>
+    </div>
+
+    <script>
+      const APPS_SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycbwkfGiNtnI9bbH9WSaVIp8Gr0aOJTi_JkU5V74nEygI2FTpkwHu0DBElWZFTMjjml7S/exec";
+
+      document
+        .getElementById("webRequestForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const btn = document.getElementById("btnSubmit");
+          const status = document.getElementById("statusMessage");
+          const file = document.getElementById("cartaPDF").files[0];
+
+          if (!file) {
+            status.innerHTML = "Seleccione un archivo de referencia";
+            status.style.color = "red";
+            return;
+          }
+
+          btn.disabled = true;
+          btn.innerText = "Enviando...";
+          status.innerHTML = "Subiendo archivo y procesando datos...";
+          status.style.color = "#3498db";
+
+          const reader = new FileReader();
+          reader.onloadend = function () {
+            let base64 = reader.result.split(",")[1];
+
+            // Captura el texto tal cual lo escribas en la pantalla
+            const numeroTelefono = document.getElementById("telefono").value;
+
+            let datos = {
+              nombre: document.getElementById("nombre").value,
+              ci: document.getElementById("ci").value,
+              correo: document.getElementById("correo").value,
+              telefono: numeroTelefono,
+              detalles: document.getElementById("detalles").value,
+              fileData: base64,
+              fileName: file.name,
+              fileType: file.type,
+            };
+
+            // Envío directo ignorando las restricciones CORS del navegador
+            fetch(APPS_SCRIPT_URL, {
+              method: "POST",
+              mode: "no-cors",
+              body: JSON.stringify(datos),
+              headers: {
+                "Content-Type": "text/plain;charset=utf-8",
+              },
+            })
+              .then(() => {
+                status.innerHTML = "¡Solicitud enviada correctamente!";
+                status.style.color = "green";
+                document.getElementById("webRequestForm").reset();
+              })
+              .catch((error) => {
+                console.log(error);
+                status.innerHTML = "Error al enviar la solicitud";
+                status.style.color = "red";
+              })
+              .finally(() => {
+                btn.disabled = false;
+                btn.innerText = "Enviar Solicitud";
+              });
+          };
+
+          reader.readAsDataURL(file);
+        });
+    </script>
+  </body>
+</html>
