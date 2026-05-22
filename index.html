@@ -5,56 +5,124 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Solicitud Web</title>
     <style>
+      /* --- Estilos Visuales Renovados --- */
       body {
-        font-family: Arial, sans-serif;
-        background: #f4f7f6;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #e0e8f5 0%, #b8cbe5 100%);
         display: flex;
         justify-content: center;
         align-items: center;
         min-height: 100vh;
         margin: 0;
+        color: #333;
       }
 
       .form-container {
-        background: white;
-        padding: 30px;
-        border-radius: 10px;
-        width: 400px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        background: #ffffff;
+        padding: 40px 35px;
+        border-radius: 16px;
+        width: 420px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.8);
       }
 
-      input,
+      h2 {
+        margin-top: 0;
+        margin-bottom: 25px;
+        font-size: 24px;
+        color: #1e293b;
+        text-align: center;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+
+      /* Estilos para etiquetas implícitas de accesibilidad visual si fuesen necesarias, 
+         pero nos enfocamos en los inputs directamente */
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
       textarea {
         width: 100%;
-        padding: 10px;
-        margin-top: 10px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
+        padding: 12px 14px;
+        margin-top: 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
         box-sizing: border-box;
+        font-size: 15px;
+        background-color: #f8fafc;
+        color: #334155;
+        transition: all 0.3s ease;
+      }
+
+      input:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #4f46e5;
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+      }
+
+      textarea {
+        height: 100px;
+        resize: vertical;
+        font-family: inherit;
+      }
+
+      /* Estilizado del botón de archivo para que no se vea el nativo genérico */
+      input[type="file"] {
+        width: 100%;
+        margin-top: 14px;
+        padding: 10px;
+        background: #f1f5f9;
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        box-sizing: border-box;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.2s ease;
+      }
+
+      input[type="file"]:hover {
+        background: #e2e8f0;
       }
 
       button {
         width: 100%;
-        padding: 12px;
-        margin-top: 15px;
-        background: #3498db;
+        padding: 14px;
+        margin-top: 24px;
+        background: #4f46e5;
         color: white;
         border: none;
-        border-radius: 4px;
+        border-radius: 8px;
         font-size: 16px;
-        font-weight: bold;
+        font-weight: 600;
         cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+      }
+
+      button:hover {
+        background: #4338ca;
+        box-shadow: 0 6px 12px -2px rgba(79, 70, 229, 0.3);
+      }
+
+      button:active {
+        transform: scale(0.98);
       }
 
       button:disabled {
-        background: #ccc;
+        background: #94a3b8;
+        box-shadow: none;
         cursor: not-allowed;
+        transform: none;
       }
 
       #statusMessage {
-        margin-top: 15px;
+        margin-top: 20px;
         text-align: center;
-        font-weight: bold;
+        font-size: 14px;
+        font-weight: 600;
+        min-height: 20px;
       }
     </style>
   </head>
@@ -88,8 +156,9 @@
     </div>
 
     <script>
+      /* --- Tu lógica intacta --- */
       const APPS_SCRIPT_URL =
-        "https://script.google.com/macros/s/AKfycbwkfGiNtnI9bbH9WSaVIp8Gr0aOJTi_JkU5V74nEygI2FTpkwHu0DBElWZFTMjjml7S/exec";
+        "https://script.google.com/macros/s/AKfycbx0v20KhMno1N94kmS-MwplnWV51cup_nk7rTGfUrWoAPboxfFwUC6A08U4XIvgJTY/exec";
 
       document
         .getElementById("webRequestForm")
@@ -102,20 +171,20 @@
 
           if (!file) {
             status.innerHTML = "Seleccione un archivo de referencia";
-            status.style.color = "red";
+            status.style.color = "#ef4444"; /* Ajustado a un rojo más moderno */
             return;
           }
 
           btn.disabled = true;
           btn.innerText = "Enviando...";
           status.innerHTML = "Subiendo archivo y procesando datos...";
-          status.style.color = "#3498db";
+          status.style.color =
+            "#4f46e5"; /* Ajustado al azul/morado de la interfaz */
 
           const reader = new FileReader();
           reader.onloadend = function () {
             let base64 = reader.result.split(",")[1];
 
-            // Captura el texto tal cual lo escribas en la pantalla
             const numeroTelefono = document.getElementById("telefono").value;
 
             let datos = {
@@ -129,7 +198,6 @@
               fileType: file.type,
             };
 
-            // Envío directo ignorando las restricciones CORS del navegador
             fetch(APPS_SCRIPT_URL, {
               method: "POST",
               mode: "no-cors",
@@ -140,13 +208,13 @@
             })
               .then(() => {
                 status.innerHTML = "¡Solicitud enviada correctamente!";
-                status.style.color = "green";
+                status.style.color = "#10b981"; /* Verde moderno */
                 document.getElementById("webRequestForm").reset();
               })
               .catch((error) => {
                 console.log(error);
                 status.innerHTML = "Error al enviar la solicitud";
-                status.style.color = "red";
+                status.style.color = "#ef4444";
               })
               .finally(() => {
                 btn.disabled = false;
